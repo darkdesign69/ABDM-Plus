@@ -83,6 +83,8 @@ fun AboutPage(
 
             )
         },
+        // keeps the content above the navigation bar
+        footer = { Spacer(Modifier.navigationBarsPadding()) },
     ) {
         paddings = it.paddingValues
         Column(
