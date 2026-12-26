@@ -2,11 +2,9 @@ import buildlogic.CiUtils
 import buildlogic.versioning.getAppVersionString
 import io.github.z4kn4fein.semver.toVersion
 import io.github.z4kn4fein.semver.toVersionOrNull
-import ir.amirab.git_version.core.semanticVersionRegex
 import org.jetbrains.changelog.Changelog
 
 plugins {
-    ir.amirab.`git-version-plugin`
     /**
      * retrieve latest versions of dependencies
      */
@@ -15,22 +13,17 @@ plugins {
 }
 
 val defaultSemVersion = "1.0.0"
-val fallBackVersion = "$defaultSemVersion-untagged"
 
-gitVersion {
-    on {
-        branch(".+") {
-            "$defaultSemVersion-${it.refInfo.shortenName}-snapshot"
-        }
-        tag("v?${semanticVersionRegex}") {
-            it.matchResult.groups.get("version")!!.value
-        }
-        commit {
-            "$defaultSemVersion-sha.${it.refInfo.commitHash.take(5)}"
-        }
-    }
-}
-version = (gitVersion.getVersion() ?: fallBackVersion).toVersion()
+// highest vX.Y.Z tag wins: the release workflow tags before building, and later
+// untagged builds keep that number, so they still install over the release
+val latestTag = providers.exec {
+    commandLine("git", "tag", "--list", "v*", "--sort=-v:refname")
+    isIgnoreExitValue = true
+}.standardOutput.asText.get()
+    .lineSequence()
+    .map { it.trim().removePrefix("v") }
+    .firstOrNull { it.matches(Regex("""\d+\.\d+\.\d+""")) }
+version = (latestTag ?: defaultSemVersion).toVersion()
 logger.lifecycle("version: $version")
 
 tasks.dependencyUpdates {

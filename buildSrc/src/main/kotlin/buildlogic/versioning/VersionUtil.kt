@@ -26,7 +26,7 @@ fun Project.getAppName(): String {
 }
 
 fun Project.getPrettifiedAppName(): String {
-    return "AB Download Manager"
+    return "ABDM Plus"
 }
 
 fun Project.getAppDataDirName(): String {
@@ -34,11 +34,11 @@ fun Project.getAppDataDirName(): String {
 }
 
 fun Project.getApplicationPackageName(): String {
-    return "com.abdownloadmanager"
+    return "com.abdmplus.app"
 }
 
 fun Project.getAppDeeplinkSchema(): String {
-    return "abdm"
+    return "abdmplus"
 }
 
 fun Project.getAppVersionStringForPackaging(targetFormat: TargetFormat? = null): String {

@@ -1,5 +1,9 @@
 package com.abdownloadmanager.android.pages.home
 
+import com.abdownloadmanager.shared.util.ui.theme.myShapes
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.draw.clip
+import androidx.compose.foundation.background
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -56,7 +60,6 @@ fun DownloadList(
     ) {
         changeAllSelection(false)
     }
-    val dividerColor = myColors.onBackground / 0.5f
     Box {
         LazyColumn(
             state = lazyListState,
@@ -66,8 +69,7 @@ fun DownloadList(
             itemsIndexed(
                 items = downloadList,
                 key = { _, item -> item.id }
-            ) { index, item ->
-                val isFirstItem = index == 0
+            ) { _, item ->
                 Column(
                     modifier = Modifier.animateItem()
                 ) {
@@ -92,21 +94,11 @@ fun DownloadList(
                             onItemSelectionChange(item.id, !wasInSelections)
                         },
                         fileIconProvider = fileIconProvider,
-                        modifier = Modifier.ifThen(!isFirstItem) {
-                            drawBehind {
-                                drawLine(
-                                    brush = Brush.horizontalGradient(
-                                        listOf(
-                                            Color.Transparent,
-                                            dividerColor,
-                                            Color.Transparent,
-                                        )
-                                    ),
-                                    start = Offset.Zero,
-                                    end = Offset(size.width, 0f)
-                                )
-                            }
-                        },
+                        // each download is its own card
+                        modifier = Modifier
+                            .padding(horizontal = 12.dp, vertical = 5.dp)
+                            .clip(myShapes.defaultRounded)
+                            .background(myColors.surface),
                     )
                 }
             }

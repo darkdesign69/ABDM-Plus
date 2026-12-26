@@ -21,6 +21,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.wrapContentHeight
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
@@ -48,7 +49,6 @@ import com.abdownloadmanager.shared.util.div
 import com.abdownloadmanager.shared.util.ui.LocalContentColor
 import com.abdownloadmanager.shared.util.ui.icon.MyIcons
 import com.abdownloadmanager.shared.util.ui.myColors
-import com.abdownloadmanager.shared.util.ui.theme.myShapes
 import com.abdownloadmanager.shared.util.ui.widget.MyIcon
 import ir.amirab.downloader.db.QueueModel
 import ir.amirab.util.compose.IconSource
@@ -74,7 +74,7 @@ fun BottomNavigation(
             .padding(16.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        val shape = myShapes.defaultRounded
+        val shape = CircleShape
         Box(
             Modifier
                 .weight(1f)
@@ -309,10 +309,11 @@ private fun MainBottonNavigationItem(
     modifier: Modifier,
 ) {
     Box(modifier) {
-        val shape = myShapes.defaultRounded
+        val shape = CircleShape
         MyIcon(
             icon = icon,
             contentDescription = contentDescription.rememberString(),
+            tint = myColors.onPrimary,
             modifier = Modifier
                 .shadow(4.dp, shape)
                 .border(
@@ -321,14 +322,8 @@ private fun MainBottonNavigationItem(
                     shape,
                 )
                 .clip(shape)
-                .background(myColors.surface)
-                .background(
-                    Brush.linearGradient(
-                        myColors.primaryGradientColors.map {
-                            it / 0.25f
-                        }
-                    )
-                )
+                // solid accent button
+                .background(Brush.linearGradient(myColors.primaryGradientColors))
                 .clickable(role = Role.Button, onClick = onClick)
                 .padding(BottomNavigationConstants.DEFAULT_ICON_PADDING.dp)
                 .size(BottomNavigationConstants.DEFAULT_ICON_SIZE.dp)

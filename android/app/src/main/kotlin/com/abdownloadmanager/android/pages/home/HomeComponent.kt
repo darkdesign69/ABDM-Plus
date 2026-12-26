@@ -19,13 +19,10 @@ import com.abdownloadmanager.shared.action.createOpenAboutPage
 import com.abdownloadmanager.shared.action.createOpenBatchDownloadAction
 import com.abdownloadmanager.shared.action.createOpenOpenSourceThirdPartyLibrariesPage
 import com.abdownloadmanager.shared.action.createOpenSettingsAction
-import com.abdownloadmanager.shared.action.createOpenTranslatorsPageAction
 import com.abdownloadmanager.shared.action.createPerHostSettingsPage
 import com.abdownloadmanager.shared.action.createStartQueueGroupAction
 import com.abdownloadmanager.shared.action.createStopAllAction
 import com.abdownloadmanager.shared.action.createStopQueueGroupAction
-import com.abdownloadmanager.shared.action.donate
-import com.abdownloadmanager.shared.action.supportActionGroup
 import com.abdownloadmanager.shared.downloaderinui.DownloaderInUiRegistry
 import com.abdownloadmanager.shared.pagemanager.AboutPageManager
 import com.abdownloadmanager.shared.pagemanager.AddDownloadDialogManager
@@ -369,11 +366,7 @@ class HomeComponent(
             Res.string.help.asStringSource(),
             MyIcons.question,
         ) {
-            +supportActionGroup
-            separator()
             +createOpenOpenSourceThirdPartyLibrariesPage(openSourceLibrariesPageManager = openSourceLibrariesPageManager)
-            +createOpenTranslatorsPageAction(opeTranslatorsPageManager = translatorsPageManager)
-            +donate
             separator()
             +createCheckForUpdateAction(updateComponent)
             +createOpenAboutPage(aboutPageManager)

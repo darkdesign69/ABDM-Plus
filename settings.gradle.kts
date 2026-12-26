@@ -13,7 +13,7 @@ dependencyResolutionManagement {
     }
 }
 
-rootProject.name = "ABDownloadManager"
+rootProject.name = "ABDMPlus"
 
 include("android:app")
 include("downloader:core")
