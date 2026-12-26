@@ -78,20 +78,7 @@ class AddSingleDownloadActivity : ABDMActivity() {
                 onRequestClose = closeAddDownloadDialog,
                 onRequestDownload = { item, categoryId ->
                     scope.launch {
-                        val id = appManager.startNewDownload(item, categoryId).await()
-                        if (appSettingsStorage.showDownloadProgressDialog.value) {
-                            runCatching {
-                                appContext.startActivity(
-                                    SingleDownloadPageActivity.createIntent(
-                                        appContext,
-                                        id,
-                                        true,
-                                    ).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
-                                )
-                            }.onFailure {
-                                it.printStackTrace()
-                            }
-                        }
+                        appManager.startNewDownload(item, categoryId).await()
                     }
                 },
                 onRequestAddToQueue = { item, queue, category ->

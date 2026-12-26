@@ -247,6 +247,11 @@ private fun ShowSolutionsOnDuplicateDownload(
         }
     }
     val onDuplicateStrategy by component.onDuplicateStrategy.collectAsState()
+    val canAdd by component.canAddResult.collectAsState()
+    val exists = canAdd is CanAddResult.DownloadAlreadyExists
+    LaunchedEffect(exists) {
+        if (exists && onDuplicateStrategy == null) component.showSolutionsOnDuplicateDownloadUi = true
+    }
     ResponsiveDialog(
         onDismiss = state::hide,
         state = state,
