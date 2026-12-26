@@ -1,5 +1,6 @@
 package com.abdownloadmanager.android.pages.home
 
+import com.abdownloadmanager.android.pages.singledownload.RenderParts
 import androidx.compose.runtime.staticCompositionLocalOf
 import ir.amirab.util.compose.asStringSource
 import com.abdownloadmanager.resources.Res
@@ -113,7 +114,6 @@ fun RenderDownloadItem(
                     Column(Modifier.weight(1f)) {
                         Text(
                             downloadItem.name,
-                            maxLines = 1,
                         )
                         Spacer(Modifier.height(8.dp))
                         Row(
@@ -142,6 +142,10 @@ fun RenderDownloadItem(
                     TransparentIconActionButton(MyIcons.grip, Res.string.menu.asStringSource()) {
                         openRowMenu(downloadItem)
                     }
+                }
+                if (downloadItem is ProcessingDownloadItemState && downloadItem.parts.isNotEmpty()) {
+                    Spacer(Modifier.height(6.dp))
+                    RenderParts(downloadItem.parts, Modifier.height(4.dp))
                 }
                 Spacer(Modifier.height(8.dp))
                 RenderSubTexts(downloadItem, errorReason)
@@ -295,6 +299,7 @@ fun RenderLeftSubText(itemState: IDownloadItemState, modifier: Modifier) {
     val text = when {
         else -> {
             buildString {
+                (itemState as? ProcessingDownloadItemState)?.percent?.let { append("$it% · ") }
                 progressStringOrNull?.let {
                     append(it.rememberString())
                     append("/")

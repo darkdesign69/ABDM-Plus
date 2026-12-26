@@ -1,6 +1,13 @@
 package com.abdownloadmanager.android.pages.add.single
 
 
+import com.abdownloadmanager.shared.ui.widget.TransparentIconActionButton
+import com.abdownloadmanager.shared.ui.widget.Text
+import com.abdownloadmanager.shared.util.ClipboardUtil
+import androidx.compose.ui.draw.clip
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.ui.window.DialogProperties
+import androidx.compose.ui.window.Dialog
 import androidx.compose.animation.*
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -46,24 +53,23 @@ fun ResponsiveDialogScope.AddSingleDownloadPage(
     component: AndroidAddSingleDownloadComponent,
     onDismiss: () -> Unit,
 ) {
-    SheetUI(
-        header = {
-            SheetHeader(
-                headerTitle = {
-                    SheetTitle(
-                        myStringResource(Res.string.new_download)
-                    )
-                },
-                headerActions = {
-                    TransparentIconActionButton(
-                        MyIcons.close,
-                        contentDescription = Res.string.close.asStringSource(),
-                        onClick = onDismiss,
-                    )
-                }
-            )
-        }
+    Dialog(
+        onDismissRequest = onDismiss,
+        properties = DialogProperties(usePlatformDefaultWidth = false),
     ) {
+        Column(
+            Modifier
+                .padding(16.dp)
+                .fillMaxWidth()
+                .clip(RoundedCornerShape(8.dp))
+                .background(myColors.surface)
+                .padding(vertical = 16.dp)
+        ) {
+            Text(
+                "Download file!",
+                modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp),
+                fontWeight = FontWeight.Bold,
+            )
         val onDuplicateStrategy by component.onDuplicateStrategy.collectAsState()
         Column(
             Modifier
@@ -101,6 +107,15 @@ fun ResponsiveDialogScope.AddSingleDownloadPage(
 
                 val canAddResult by component.canAddResult.collectAsState()
                 Column {
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        Text("Link", modifier = Modifier.weight(1f))
+                        TransparentIconActionButton(MyIcons.copy, Res.string.copy.asStringSource()) {
+                            ClipboardUtil.copy(credentials.link)
+                        }
+                        TransparentIconActionButton(MyIcons.earth, Res.string.open_in_browser.asStringSource()) {
+                            component.onRequestOpenLinkInBrowser()
+                        }
+                    }
                     UrlTextField(
                         text = credentials.link,
                         setText = {
@@ -108,7 +123,12 @@ fun ResponsiveDialogScope.AddSingleDownloadPage(
                         },
                         modifier = Modifier
                     )
-                    AnimatedVisibility(showMoreInputs) {
+                    credentials.downloadPage?.takeIf { it.isNotBlank() }?.let {
+                        Space()
+                        Text("Download/Referer page link")
+                        Text(it, maxLines = 2)
+                    }
+                    AnimatedVisibility(true) {
                         Column {
                             Space()
                             val useCategory by component.useCategory.collectAsState()
@@ -207,7 +227,7 @@ fun ResponsiveDialogScope.AddSingleDownloadPage(
                     ConfigActionsButtons(component)
                 }
                 Space()
-                MainActionButtons(component)
+                MainActionButtons(component, onDismiss)
                 ShowSolutionsOnDuplicateDownload(component)
                 ShowAddToQueueDialog(
                     queueComponent = component.selectQueueComponent,
@@ -222,6 +242,7 @@ fun ResponsiveDialogScope.AddSingleDownloadPage(
         }
     }
 
+    }
 }
 
 @Composable
@@ -459,7 +480,7 @@ fun ConfigActionsButtons(component: AndroidAddSingleDownloadComponent) {
 }
 
 @Composable
-private fun MainActionButtons(component: AndroidAddSingleDownloadComponent) {
+private fun MainActionButtons(component: AndroidAddSingleDownloadComponent, onCancel: () -> Unit) {
 
     val onDuplicateStrategy by component.onDuplicateStrategy.collectAsState()
     val canAddResult by component.canAddResult.collectAsState()
@@ -519,8 +540,14 @@ private fun MainActionButtons(component: AndroidAddSingleDownloadComponent) {
                         }
                     )
                     Spacer(Modifier.width(8.dp))
+                    ActionButton(
+                        text = myStringResource(Res.string.cancel),
+                        modifier = buttonModifier,
+                        onClick = onCancel,
+                    )
+                    Spacer(Modifier.width(8.dp))
                     PrimaryMainActionButton(
-                        text = myStringResource(Res.string.download),
+                        text = "START",
                         modifier = buttonModifier,
                         enabled = canAddToDownloads,
                         onClick = {

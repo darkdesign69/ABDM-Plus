@@ -703,7 +703,7 @@ private fun ToggleButton(
 }
 
 @Composable
-private fun RenderParts(parts: List<UiPart>, modifier: Modifier) {
+internal fun RenderParts(parts: List<UiPart>, modifier: Modifier) {
     Row(
         modifier
             .fillMaxWidth()
