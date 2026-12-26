@@ -1,5 +1,6 @@
 package com.abdownloadmanager.android.pages.home
 
+import androidx.compose.runtime.staticCompositionLocalOf
 import ir.amirab.util.compose.asStringSource
 import com.abdownloadmanager.resources.Res
 import com.abdownloadmanager.shared.ui.widget.TransparentIconActionButton
@@ -129,9 +130,17 @@ fun RenderDownloadItem(
                             }
                         }
                     }
-                    // selects the row, which brings up its actions
+                    if (downloadItem is ProcessingDownloadItemState) {
+                        // a plain click on an unfinished row already toggles it
+                        val active = downloadItem.statusOrFinished() is DownloadJobStatus.IsActive
+                        TransparentIconActionButton(
+                            if (active) MyIcons.pause else MyIcons.resume,
+                            (if (active) Res.string.pause else Res.string.resume).asStringSource(),
+                        ) { onClick() }
+                    }
+                    val openRowMenu = LocalRowMenu.current
                     TransparentIconActionButton(MyIcons.grip, Res.string.menu.asStringSource()) {
-                        onLongClick()
+                        openRowMenu(downloadItem)
                     }
                 }
                 Spacer(Modifier.height(8.dp))
@@ -454,3 +463,5 @@ private fun JetFade(modifier: Modifier) {
         )
     }
 }
+
+val LocalRowMenu = staticCompositionLocalOf<(IDownloadItemState) -> Unit> { {} }

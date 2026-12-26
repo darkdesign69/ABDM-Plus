@@ -89,6 +89,20 @@ class AndroidDownloadActions(
         +editDownloadAction
         +fileChecksumAction
     }
+    val rowMenu = buildMenu {
+        +openFileAction
+        +openWithAction
+        +shareAction
+        separator()
+        +resumeAction
+        +pauseAction
+        +reDownloadAction
+        +deleteAction
+        separator()
+        +copyDownloadLinkAction
+        +editDownloadAction
+        +openDownloadDialogAction
+    }
     val androidMenu = buildMenu {
         mainOptions.forEach {
             +it

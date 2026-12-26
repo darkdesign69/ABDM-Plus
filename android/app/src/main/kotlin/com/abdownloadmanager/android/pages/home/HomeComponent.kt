@@ -175,6 +175,32 @@ class HomeComponent(
         requestShowQR = ::requestOpenQRCodeScreen
     )
 
+    // the row menu has its own target, so opening it never selects rows
+    private val rowItems = MutableStateFlow<List<IDownloadItemState>>(emptyList())
+    private val rowItemId = MutableStateFlow<Long?>(null)
+
+    fun setRowMenuTarget(item: IDownloadItemState) {
+        rowItems.value = listOf(item)
+        rowItemId.value = item.id
+    }
+
+    val rowActions = AndroidDownloadActions(
+        scope = scope,
+        downloadSystem = downloadSystem,
+        downloadDialogManager = downloadDialogManager,
+        editDownloadDialogManager = editDownloadDialogManager,
+        fileChecksumDialogManager = fileChecksumDialogManager,
+        selections = rowItems,
+        mainItem = rowItemId,
+        queueManager = queueManager,
+        categoryManager = categoryManager,
+        openFile = ::openFile,
+        openWith = ::openWith,
+        requestDelete = ::requestDelete,
+        onRequestShareFiles = ::shareFiles,
+        requestShowQR = ::requestOpenQRCodeScreen
+    )
+
     private fun shareFiles(finishedDownloads: List<CompletedDownloadItemState>) {
         finishedDownloads.mapNotNull {
             File(it.folder, it.name).takeIf { file -> file.exists() }

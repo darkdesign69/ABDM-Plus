@@ -1,5 +1,7 @@
 package com.abdownloadmanager.android.pages.home
 
+import androidx.compose.ui.window.Dialog
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.draw.clip
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.clickable
@@ -102,6 +104,16 @@ fun HomePage(component: HomeComponent) {
     val lazyListState = rememberLazyListState()
     val downloadList by component.sortedDownloadList.collectAsState()
     var tab by remember { mutableStateOf(HomeTab.All) }
+    var showRowMenu by remember { mutableStateOf(false) }
+    if (showRowMenu) {
+        Dialog(onDismissRequest = { showRowMenu = false }) {
+            RenderMenuInSinglePage(
+                component.rowActions.rowMenu,
+                { showRowMenu = false },
+                Modifier.width(IntrinsicSize.Max),
+            )
+        }
+    }
     val shownList = downloadList.filter(tab::accepts)
     val coroutineScope = rememberCoroutineScope()
     val context = LocalContext.current
@@ -209,6 +221,12 @@ fun HomePage(component: HomeComponent) {
                         .background(myColors.background),
                     horizontalAlignment = Alignment.CenterHorizontally,
                 ) {
+                    CompositionLocalProvider(
+                        LocalRowMenu provides { item ->
+                            component.setRowMenuTarget(item)
+                            showRowMenu = true
+                        }
+                    ) {
                     DownloadList(
                         downloadList = shownList,
                         selectionList = selectionList,
@@ -228,6 +246,7 @@ fun HomePage(component: HomeComponent) {
                         contentPadding = params.paddingValues,
                         downloadErrorReasons = component.failedDownloads.collectAsState().value,
                     )
+                    }
                 }
                 AnimatedVisibility(
                     isOverlayVisible,
