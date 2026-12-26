@@ -262,6 +262,10 @@ class HomeComponent(
         )
     }
 
+    val openSettingsPage: () -> Unit = { settingsPageManager.openSettings() }
+    val openBrowserPage: () -> Unit = { browserPageManager.openBrowser(null) }
+    val openSchedulerPage: () -> Unit = { queuePageManager.openQueues() }
+
     val allStatuseFilters = DefinedStatusCategories.values()
     val currentStatusIndexInList by derivedStateOf {
         allStatuseFilters.indexOf(filterState.statusFilter)

@@ -1,5 +1,8 @@
 package com.abdownloadmanager.android.pages.home
 
+import ir.amirab.util.compose.asStringSource
+import com.abdownloadmanager.resources.Res
+import com.abdownloadmanager.shared.ui.widget.TransparentIconActionButton
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.core.*
 import androidx.compose.foundation.background
@@ -125,6 +128,10 @@ fun RenderDownloadItem(
                                 RenderProgressLight(downloadItem)
                             }
                         }
+                    }
+                    // selects the row, which brings up its actions
+                    TransparentIconActionButton(MyIcons.grip, Res.string.menu.asStringSource()) {
+                        onLongClick()
                     }
                 }
                 Spacer(Modifier.height(8.dp))

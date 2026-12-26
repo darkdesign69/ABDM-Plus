@@ -1,5 +1,8 @@
 package com.abdownloadmanager.android.pages.home
 
+import androidx.compose.ui.draw.clip
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.clickable
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.core.tween
@@ -98,6 +101,8 @@ fun HomePage(component: HomeComponent) {
     }
     val lazyListState = rememberLazyListState()
     val downloadList by component.sortedDownloadList.collectAsState()
+    var tab by remember { mutableStateOf(HomeTab.All) }
+    val shownList = downloadList.filter(tab::accepts)
     val coroutineScope = rememberCoroutineScope()
     val context = LocalContext.current
     val direction = LocalLayoutDirection.current
@@ -180,40 +185,18 @@ fun HomePage(component: HomeComponent) {
     ) {
         PageUi(
             header = {
-                val headerAlpha = rememberHeaderAlpha(
-                    lazyListState,
-                    density.run {
-                        topPaddingInDp.toPx()
-                    },
-                ).value * 0.75f
-                PageHeader(
-                    modifier = Modifier
-                        .background(
-                            myColors.background.copy(
-                                alpha = headerAlpha
-                            )
-                        )
-                        .statusBarsPadding()
-                        .padding(horizontal = mySpacings.largeSpace),
-                    leadingIcon = {
-                        MyIcon(
-                            MyIcons.appIcon,
-                            null,
-                            Modifier.size(mySpacings.iconSize),
-                        )
-                    },
-                    headerTitle = {
-                        PageTitle(
-                            myStringResource(Res.string.app_title)
-                        )
-                    }
-                )
+                OneDmHeader(component, downloadList, tab) {
+                    // never keep rows selected that the new tab hides
+                    component.clearSelection()
+                    tab = it
+                }
             },
             footer = {
                 PageFooter {
                     Footer(
                         Modifier,
                         component,
+                        shownList.map { it.id },
                     )
                 }
             },
@@ -227,7 +210,7 @@ fun HomePage(component: HomeComponent) {
                     horizontalAlignment = Alignment.CenterHorizontally,
                 ) {
                     DownloadList(
-                        downloadList = downloadList,
+                        downloadList = shownList,
                         selectionList = selectionList,
                         onItemSelectionChange = { id, checked ->
                             component.onItemSelectionChange(id, checked)
@@ -276,6 +259,28 @@ fun HomePage(component: HomeComponent) {
                                 )
                             )
                         )
+                )
+            }
+        }
+        // both menus open upwards, so their anchors sit at the bottom corners
+        Box(Modifier.align(Alignment.BottomStart).navigationBarsPadding().padding(16.dp)) {
+            RenderMainMenu(component)
+        }
+        val searching by component.isShowingSearch.collectAsState()
+        val queueMode = component.filterMode.value is HomeComponent.FilterMode.Queue
+        if (selectionList.isEmpty() && !searching && !queueMode) {
+            Column(Modifier.align(Alignment.BottomEnd).navigationBarsPadding().padding(20.dp)) {
+                RenderAddMenu(component)
+                MyIcon(
+                    MyIcons.add,
+                    myStringResource(Res.string.add),
+                    Modifier
+                        .clip(CircleShape)
+                        .background(myColors.primary)
+                        .clickable { component.setIsAddMenuShowing(true) }
+                        .padding(18.dp)
+                        .size(24.dp),
+                    tint = myColors.onPrimary,
                 )
             }
         }
@@ -344,6 +349,7 @@ fun HomePage(component: HomeComponent) {
 fun Footer(
     modifier: Modifier,
     component: HomeComponent,
+    shownIds: List<Long>,
 ) {
     Column(
         modifier,
@@ -366,8 +372,12 @@ fun Footer(
                 RenderDownloadOptions(
                     modifier = commonModifier,
                     component = component,
+                    shownIds = shownIds,
                 )
-            } else {
+            } else if (
+                component.isShowingSearch.collectAsState().value ||
+                component.filterMode.value is HomeComponent.FilterMode.Queue
+            ) {
                 BottomNavigation(
                     commonModifier,
                     component,
@@ -389,6 +399,7 @@ fun RenderAboveBottonNavigation(component: HomeComponent, modifier: Modifier) {
 private fun RenderDownloadOptions(
     modifier: Modifier,
     component: HomeComponent,
+    shownIds: List<Long>,
 ) {
     val selection by component.selectionList.collectAsState()
     val downloadList by component.sortedDownloadList.collectAsState()
@@ -435,11 +446,17 @@ private fun RenderDownloadOptions(
                 }
             }
         },
-        onRequestSelectAll = component::selectAll,
-        onRequestSelectInside = component::onRequestSelectInside,
-        onRequestInvertSelection = component::onRequestInvertSelection,
+        // selection helpers work on the rows of the current tab only
+        onRequestSelectAll = { component.newSelection(shownIds) },
+        onRequestSelectInside = {
+            val picked = shownIds.indices.filter { shownIds[it] in selection }
+            if (picked.isNotEmpty()) {
+                component.newSelection(shownIds.subList(picked.first(), picked.last() + 1))
+            }
+        },
+        onRequestInvertSelection = { component.newSelection(shownIds - selection.toSet()) },
         selectionCount = selection.size,
-        total = downloadList.size,
+        total = shownIds.size,
         queueItemsMenu = selectedQueue?.let {
             QueueSelectedItemsMenuProps(
                 queueName = it.name,
