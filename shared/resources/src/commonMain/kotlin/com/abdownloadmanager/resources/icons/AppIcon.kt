@@ -5,7 +5,6 @@ import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.graphics.vector.path
 import androidx.compose.ui.unit.dp
-import com.abdownloadmanager.resources.ABDMIcons
 
 val ABDMIcons.AppIcon: ImageVector
     get() {
