@@ -122,7 +122,7 @@ class DownloadInterceptor(
             request = ABDMWebRequest(
                 url = url,
                 headers = emptyMap(),
-                page = getPageUrl(webViewState) ?: page,
+                page = page ?: getPageUrl(webViewState)?.takeIf { it != url },
             )
         }
         return request

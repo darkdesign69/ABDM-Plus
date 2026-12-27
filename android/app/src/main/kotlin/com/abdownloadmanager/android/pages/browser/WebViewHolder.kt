@@ -131,7 +131,10 @@ class WebViewRegistry(
                     browserComponent.downloadInterceptor.onDownloadStart(
                         url,
                         userAgent,
-                        webView.originalUrl ?: webView.openedBy,
+                        // a tab opened only for the download has the file as its own url,
+                        // so the page that opened it is the real source
+                        listOfNotNull(webView.originalUrl, webView.openedBy)
+                            .firstOrNull { it != url && LinkSniffer.isHttp(it) },
                         tab,
                     )
                 }
