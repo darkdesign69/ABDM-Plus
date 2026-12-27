@@ -24,6 +24,7 @@ fun ResponsiveDialog(
     modifier: Modifier = Modifier,
     enter: EnterTransition = slideInVertically { it },
     exit: ExitTransition = slideOutVertically { it },
+    center: Boolean = false,
     content: @Composable ResponsiveDialogScope.() -> Unit
 ) {
 
@@ -40,7 +41,7 @@ fun ResponsiveDialog(
             LaunchedEffect(Unit) {
                 focusManager.clearFocus()
             }
-            CustomSheet(modifier, state, onDismiss, enter, exit, content)
+            CustomSheet(modifier, state, onDismiss, enter, exit, content, center)
         }
     }
 }
@@ -125,7 +126,8 @@ private fun CustomSheet(
     onDismiss: () -> Unit,
     enter: EnterTransition = slideInVertically { it },
     exit: ExitTransition = slideOutVertically { it },
-    content: @Composable (ResponsiveDialogScope.() -> Unit)
+    content: @Composable (ResponsiveDialogScope.() -> Unit),
+    center: Boolean = false,
 ) {
     val originalTransition = updateTransition(state.targetIsOpened, "originalTransition")
 
@@ -158,7 +160,7 @@ private fun CustomSheet(
         when (responsiveSize) {
             ResponsiveTarget.Phone -> {
                 widthFraction = 1f
-                alignment = Alignment.BottomCenter
+                alignment = if (center) Alignment.Center else Alignment.BottomCenter
             }
 
             ResponsiveTarget.Tablet -> {

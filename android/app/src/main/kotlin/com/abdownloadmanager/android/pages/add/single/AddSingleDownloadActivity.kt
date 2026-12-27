@@ -143,7 +143,8 @@ class AddSingleDownloadActivity : ABDMActivity() {
             val onDismiss = { dialogState.hide() }
             ResponsiveDialog(
                 dialogState,
-                onDismiss
+                onDismiss,
+                center = true,
             ) {
                 AddSingleDownloadPage(addDownloadComponent, onDismiss)
             }

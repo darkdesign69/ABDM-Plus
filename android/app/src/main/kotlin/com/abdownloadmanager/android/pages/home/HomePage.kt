@@ -197,7 +197,7 @@ fun HomePage(component: HomeComponent) {
     ) {
         PageUi(
             header = {
-                OneDmHeader(component, downloadList, tab) {
+                HomeHeader(component, downloadList, tab) {
                     // never keep rows selected that the new tab hides
                     component.clearSelection()
                     tab = it

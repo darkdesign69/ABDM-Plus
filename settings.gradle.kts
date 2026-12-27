@@ -13,7 +13,7 @@ dependencyResolutionManagement {
     }
 }
 
-rootProject.name = "ABDMPlus"
+rootProject.name = "OrbitDownloader"
 
 include("android:app")
 include("downloader:core")

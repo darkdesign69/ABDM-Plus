@@ -37,7 +37,7 @@ abstract class DefaultAppSettings {
     open val errorNotificationSound: String get() = ""
     open val defaultDownloadFolder: String
         get() = PlatformDownloadLocationProvider.instance.getDownloadLocation()
-            .resolve("ABDM Plus").canonicalFile.absolutePath
+            .resolve("Orbit Downloader").canonicalFile.absolutePath
     open val apiEnabled: Boolean get() = true
     open val apiPort: Int get() = 15151
     open val apiAuthEnabled: Boolean get() = false

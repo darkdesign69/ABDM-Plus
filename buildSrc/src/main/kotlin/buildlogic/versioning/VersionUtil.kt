@@ -26,7 +26,7 @@ fun Project.getAppName(): String {
 }
 
 fun Project.getPrettifiedAppName(): String {
-    return "ABDM Plus"
+    return "Orbit Downloader"
 }
 
 fun Project.getAppDataDirName(): String {
@@ -34,11 +34,11 @@ fun Project.getAppDataDirName(): String {
 }
 
 fun Project.getApplicationPackageName(): String {
-    return "com.abdmplus.app"
+    return "com.orbit.downloader"
 }
 
 fun Project.getAppDeeplinkSchema(): String {
-    return "abdmplus"
+    return "orbitdl"
 }
 
 fun Project.getAppVersionStringForPackaging(targetFormat: TargetFormat? = null): String {

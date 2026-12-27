@@ -93,7 +93,6 @@ class ABDMAppManager(
 
     private fun registerAsFallbackNotification(): () -> Unit {
         val context = context
-        var lastNotificationSound = 0L
         val job = scope.headlessComposeRuntime {
             val scope = rememberCoroutineScope()
             val notifications by notificationManager.activeNotificationList.collectAsState()
@@ -102,7 +101,7 @@ class ABDMAppManager(
                 return@headlessComposeRuntime
             }
             notifications
-                .firstOrNull()?.let { notification ->
+                .firstOrNull { it.notificationType != NotificationType.Success }?.let { notification ->
                     DisposableEffect(notification) {
                         val title = notification.title.getString()
                         val description = notification.description.getString()
@@ -120,17 +119,6 @@ class ABDMAppManager(
                                 fullTitle,
                                 Toast.LENGTH_LONG,
                             )
-                            val now = System.currentTimeMillis()
-                            val sinceLastSoundMillis = now - lastNotificationSound
-                            // don't repeatedly play notification!
-                            if (sinceLastSoundMillis > 5_000) {
-                                runCatching {
-                                    platformNotificationSound().play(notification.notificationType)
-                                    lastNotificationSound = now
-                                }.onFailure {
-                                    it.printStackTrace()
-                                }
-                            }
                             toast.show()
                             currentCoroutineContext().job.invokeOnCompletion {
                                 it?.let {

@@ -39,7 +39,7 @@ enum class HomeTab(val label: String) {
 }
 
 @Composable
-fun OneDmHeader(
+fun HomeHeader(
     component: HomeComponent,
     items: List<IDownloadItemState>,
     selected: HomeTab,
