@@ -1,5 +1,6 @@
 package com.abdownloadmanager.android.pages.home
 
+import androidx.compose.foundation.shape.RoundedCornerShape
 import com.abdownloadmanager.shared.util.ui.theme.myShapes
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.draw.clip
@@ -96,7 +97,8 @@ fun DownloadList(
                         fileIconProvider = fileIconProvider,
                         // each download is its own card
                         modifier = Modifier
-                            .padding(bottom = 1.dp)
+                            .padding(horizontal = 12.dp, vertical = 5.dp)
+                            .clip(RoundedCornerShape(16.dp))
                             .background(myColors.surface),
                     )
                 }

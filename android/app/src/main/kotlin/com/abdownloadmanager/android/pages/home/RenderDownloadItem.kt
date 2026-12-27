@@ -139,9 +139,7 @@ fun RenderDownloadItem(
                         ) { onClick() }
                     }
                     val openRowMenu = LocalRowMenu.current
-                    TransparentIconActionButton(MyIcons.grip, Res.string.menu.asStringSource()) {
-                        openRowMenu(downloadItem)
-                    }
+                    MoreButton { openRowMenu(downloadItem) }
                 }
                 if (downloadItem is ProcessingDownloadItemState && downloadItem.parts.isNotEmpty()) {
                     Spacer(Modifier.height(6.dp))

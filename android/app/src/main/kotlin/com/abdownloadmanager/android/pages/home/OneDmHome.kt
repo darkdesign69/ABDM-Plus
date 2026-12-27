@@ -1,5 +1,7 @@
 package com.abdownloadmanager.android.pages.home
 
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.ui.draw.clip
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.horizontalScroll
@@ -26,7 +28,7 @@ import ir.amirab.util.compose.asStringSource
 import ir.amirab.util.compose.resources.myStringResource
 
 enum class HomeTab(val label: String) {
-    All("ALL"), Downloading("DOWNLOADING"), Finished("FINISHED"), Error("ERROR");
+    All("All"), Downloading("Downloading"), Finished("Finished"), Error("Errors");
 
     fun accepts(item: IDownloadItemState): Boolean = when (this) {
         All -> true
@@ -43,7 +45,7 @@ fun OneDmHeader(
     selected: HomeTab,
     onSelect: (HomeTab) -> Unit,
 ) {
-    Column(Modifier.fillMaxWidth().background(myColors.surface).statusBarsPadding()) {
+    Column(Modifier.fillMaxWidth().background(myColors.background).statusBarsPadding()) {
         Row(Modifier.padding(horizontal = 4.dp), verticalAlignment = Alignment.CenterVertically) {
             TransparentIconActionButton(MyIcons.menu, Res.string.settings.asStringSource()) {
                 component.openSettingsPage()
@@ -57,38 +59,33 @@ fun OneDmHeader(
             TransparentIconActionButton(MyIcons.search, Res.string.search.asStringSource()) {
                 component.setIsShowingSearch(true)
             }
-            TransparentIconActionButton(MyIcons.sortDown, Res.string.sort_by.asStringSource()) {
-                component.setIsSortMenuShowing(true)
-            }
-            TransparentIconActionButton(MyIcons.earth, Res.string.browser.asStringSource()) {
-                component.openBrowserPage()
-            }
-            TransparentIconActionButton(MyIcons.grip, Res.string.menu.asStringSource()) {
-                component.setIsMainMenuShowing(true)
-            }
+            MoreButton { component.setIsMainMenuShowing(true) }
         }
-        Row(Modifier.horizontalScroll(rememberScrollState())) {
+        Row(
+            Modifier.horizontalScroll(rememberScrollState()).padding(horizontal = 12.dp, vertical = 10.dp),
+            horizontalArrangement = Arrangement.spacedBy(8.dp),
+        ) {
             HomeTab.entries.forEach { tab ->
                 TabLabel("${tab.label} (${items.count(tab::accepts)})", tab == selected) { onSelect(tab) }
             }
-            TabLabel("SCHEDULER", false) { component.openSchedulerPage() }
-            TabLabel("CATEGORIES", false) { component.setIsCategoryFilterShowing(true) }
+            TabLabel("Scheduler", false) { component.openSchedulerPage() }
+            TabLabel("Categories", false) { component.setIsCategoryFilterShowing(true) }
+            TabLabel("Sort", false) { component.setIsSortMenuShowing(true) }
         }
     }
 }
 
 @Composable
 private fun TabLabel(text: String, selected: Boolean, onClick: () -> Unit) {
-    Column(
-        Modifier.width(IntrinsicSize.Max).clickable(onClick = onClick),
-        horizontalAlignment = Alignment.CenterHorizontally,
-    ) {
-        Text(
-            text,
-            modifier = Modifier.padding(horizontal = 16.dp, vertical = 12.dp),
-            fontWeight = if (selected) FontWeight.Bold else FontWeight.Normal,
-            maxLines = 1,
-        )
-        Box(Modifier.fillMaxWidth().height(3.dp).background(if (selected) myColors.secondary else Color.Transparent))
-    }
+    Text(
+        text,
+        modifier = Modifier
+            .clip(CircleShape)
+            .background(if (selected) myColors.primary else myColors.background)
+            .clickable(onClick = onClick)
+            .padding(horizontal = 18.dp, vertical = 10.dp),
+        color = if (selected) Color.Black else myColors.onSurface,
+        fontWeight = FontWeight.Medium,
+        maxLines = 1,
+    )
 }

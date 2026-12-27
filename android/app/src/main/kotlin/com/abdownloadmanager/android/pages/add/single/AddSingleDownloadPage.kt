@@ -1,6 +1,11 @@
 package com.abdownloadmanager.android.pages.add.single
 
 
+import java.util.Locale
+import java.io.File
+import androidx.compose.runtime.remember
+import androidx.compose.ui.platform.LocalContext
+import android.content.Intent
 import com.abdownloadmanager.shared.ui.widget.TransparentIconActionButton
 import com.abdownloadmanager.shared.ui.widget.Text
 import com.abdownloadmanager.shared.util.ClipboardUtil
@@ -53,23 +58,29 @@ fun ResponsiveDialogScope.AddSingleDownloadPage(
     component: AndroidAddSingleDownloadComponent,
     onDismiss: () -> Unit,
 ) {
-    Dialog(
-        onDismissRequest = onDismiss,
-        properties = DialogProperties(usePlatformDefaultWidth = false),
-    ) {
         Column(
             Modifier
-                .padding(16.dp)
+                .padding(12.dp)
                 .fillMaxWidth()
-                .clip(RoundedCornerShape(8.dp))
+                .clip(RoundedCornerShape(24.dp))
                 .background(myColors.surface)
                 .padding(vertical = 16.dp)
         ) {
-            Text(
-                "Download file!",
-                modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp),
-                fontWeight = FontWeight.Bold,
-            )
+            val canQueue by component.canAddToDownloads.collectAsState()
+            Row(Modifier.padding(horizontal = 16.dp), verticalAlignment = Alignment.CenterVertically) {
+                Text(
+                    "Download file!",
+                    modifier = Modifier.weight(1f),
+                    fontSize = myTextSizes.xl,
+                    fontWeight = FontWeight.Bold,
+                )
+                TransparentIconActionButton(MyIcons.queue, Res.string.add.asStringSource()) {
+                    if (canQueue) component.selectQueueComponent.openAddToQueueDialog()
+                }
+                TransparentIconActionButton(MyIcons.earth, Res.string.open_in_browser.asStringSource()) {
+                    component.onRequestOpenLinkInBrowser()
+                }
+            }
         val onDuplicateStrategy by component.onDuplicateStrategy.collectAsState()
         Column(
             Modifier
@@ -107,13 +118,28 @@ fun ResponsiveDialogScope.AddSingleDownloadPage(
 
                 val canAddResult by component.canAddResult.collectAsState()
                 Column {
+                    val context = LocalContext.current
+                    val check by component.checkResponseResult.collectAsState()
+                    val resume = check?.getOrNull()?.takeIf { it.isSuccessFul }?.resumeSupport
                     Row(verticalAlignment = Alignment.CenterVertically) {
-                        Text("Link", modifier = Modifier.weight(1f))
+                        Text("Link  ")
+                        Text(
+                            when (resume) {
+                                true -> "(Resume: Yes)"
+                                false -> "(Resume: No)"
+                                null -> ""
+                            },
+                            modifier = Modifier.weight(1f),
+                            color = if (resume == false) myColors.error else myColors.success,
+                        )
                         TransparentIconActionButton(MyIcons.copy, Res.string.copy.asStringSource()) {
                             ClipboardUtil.copy(credentials.link)
                         }
-                        TransparentIconActionButton(MyIcons.earth, Res.string.open_in_browser.asStringSource()) {
-                            component.onRequestOpenLinkInBrowser()
+                        TransparentIconActionButton(MyIcons.share, Res.string.share.asStringSource()) {
+                            val send = Intent(Intent.ACTION_SEND)
+                                .setType("text/plain")
+                                .putExtra(Intent.EXTRA_TEXT, credentials.link)
+                            context.startActivity(Intent.createChooser(send, null))
                         }
                     }
                     UrlTextField(
@@ -219,6 +245,19 @@ fun ResponsiveDialogScope.AddSingleDownloadPage(
             }
             Column {
                 Space()
+                val folder by component.folder.collectAsState()
+                val storage = remember(folder) {
+                    val dir = generateSequence(File(folder)) { it.parentFile }.firstOrNull { it.exists() }
+                    dir?.takeIf { it.totalSpace > 0 }?.let {
+                        val gb = 1024.0 * 1024 * 1024
+                        String.format(
+                            Locale.US, "Storage: %.2fGB / %.2fGB, %.1f%% free",
+                            it.usableSpace / gb, it.totalSpace / gb, it.usableSpace * 100.0 / it.totalSpace,
+                        )
+                    }
+                }
+                storage?.let { Text(it, color = myColors.success) }
+                Space()
                 Row(
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
@@ -242,7 +281,6 @@ fun ResponsiveDialogScope.AddSingleDownloadPage(
         }
     }
 
-    }
 }
 
 @Composable
@@ -528,18 +566,6 @@ private fun MainActionButtons(component: AndroidAddSingleDownloadComponent, onCa
             } else {
                 Row {
                     val buttonModifier = Modifier.weight(1f)
-                    ActionButton(
-                        text = myStringResource(Res.string.add),
-                        modifier = buttonModifier,
-                        enabled = canAddToDownloads,
-                        onClick = {
-                            component.selectQueueComponent.openAddToQueueDialog()
-                        },
-                        onLongClick = {
-                            component.selectQueueComponent.fastConfirm()
-                        }
-                    )
-                    Spacer(Modifier.width(8.dp))
                     ActionButton(
                         text = myStringResource(Res.string.cancel),
                         modifier = buttonModifier,
