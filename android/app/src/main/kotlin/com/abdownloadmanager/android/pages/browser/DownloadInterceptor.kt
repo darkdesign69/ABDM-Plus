@@ -117,14 +117,13 @@ class DownloadInterceptor(
         page: String?,
         webViewState: WebViewState,
     ): ABDMWebRequest {
-        var request = requests[url]
-        if (request == null) {
-            request = ABDMWebRequest(
-                url = url,
-                headers = emptyMap(),
-                page = page ?: getPageUrl(webViewState)?.takeIf { it != url },
-            )
-        }
+        val cached = requests[url]
+        // the request seen by the browser may name the file itself as its page (a tab opened
+        // just for the download), so the page from the download listener comes first
+        val source = listOfNotNull(page, cached?.page, getPageUrl(webViewState))
+            .firstOrNull { it != url && LinkSniffer.isHttp(it) }
+        val request = cached?.copy(page = source)
+            ?: ABDMWebRequest(url = url, headers = emptyMap(), page = source)
         return request
             .copy(headers = LinkSniffer.cleanHeaders(request.headers))
             .withUserAgent(userAgent)
