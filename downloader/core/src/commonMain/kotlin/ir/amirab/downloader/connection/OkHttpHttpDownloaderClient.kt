@@ -10,6 +10,7 @@ import okhttp3.HttpUrl.Companion.toHttpUrlOrNull
 import java.net.InetSocketAddress
 import java.net.Proxy
 import java.net.ProxySelector
+import java.util.Locale
 
 class OkHttpHttpDownloaderClient(
     private val okHttpClient: OkHttpClient,
@@ -52,9 +53,13 @@ class OkHttpHttpDownloaderClient(
                             ?.forEach { (k, v) ->
                                 header(k, v)
                             }
-                        // sites with hotlink protection refuse a file that doesn't name the page it came from
-                        if (downloadCredentials.headers?.keys?.none { it.equals("Referer", true) } != false) {
-                            refererFor(downloadCredentials)?.let { header("Referer", it) }
+                        // sites with hotlink protection want the page the file came from, like a download manager sends it
+                        val sent = downloadCredentials.headers.orEmpty()
+                        pageReferer(downloadCredentials, sent.ignoringCase("Referer"))
+                            ?.let { header("Referer", it) }
+                        if (sent.ignoringCase("Accept") == null) header("Accept", "*/*")
+                        if (sent.ignoringCase("Accept-Language") == null) {
+                            header("Accept-Language", "${Locale.getDefault().toLanguageTag()},en;q=0.8")
                         }
                         defaultHeadersInLast().forEach { (k, v) ->
                             header(k, v)
@@ -78,15 +83,22 @@ class OkHttpHttpDownloaderClient(
             )
     }
 
-    /** What a browser sends by default: the full page on the same site, only its origin elsewhere. */
-    private fun refererFor(credentials: IHttpBasedDownloadCredentials): String? {
+    private fun Map<String, String>.ignoringCase(name: String) =
+        entries.firstOrNull { it.key.equals(name, true) }?.value
+
+    /**
+     * The full page address, or null to keep what the browser captured.
+     * Browsers cut a cross-site Referer down to the origin, so that one is completed;
+     * a Referer from somewhere else (a player in a frame) is left alone.
+     */
+    private fun pageReferer(credentials: IHttpBasedDownloadCredentials, captured: String?): String? {
         val page = credentials.downloadPage?.toHttpUrlOrNull() ?: return null
         val file = credentials.link.toHttpUrlOrNull() ?: return null
         // never reveal a secure page to an insecure server
         if (page.isHttps && !file.isHttps) return null
-        val sameOrigin = page.scheme == file.scheme && page.host == file.host && page.port == file.port
-        val visible = page.newBuilder().username("").password("").fragment(null)
-        return if (sameOrigin) visible.toString() else visible.encodedPath("/").query(null).toString()
+        val origin = page.newBuilder().username("").password("").encodedPath("/").query(null).fragment(null)
+        if (captured != null && captured != origin.toString()) return null
+        return page.newBuilder().username("").password("").fragment(null).toString()
     }
 
     private fun OkHttpClient.applyProxy(
