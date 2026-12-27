@@ -60,6 +60,7 @@ dependencies {
     implementation(libs.compose.runtime)
     implementation(libs.compose.foundation)
     implementation(libs.androidx.activity.compose)
+    implementation(libs.androidx.webkit)
     implementation(libs.decompose.jbCompose)
     implementation(libs.aboutLibraries.core)
     

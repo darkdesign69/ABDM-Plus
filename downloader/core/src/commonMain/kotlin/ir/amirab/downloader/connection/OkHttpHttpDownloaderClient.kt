@@ -6,6 +6,7 @@ import ir.amirab.downloader.downloaditem.http.IHttpBasedDownloadCredentials
 import ir.amirab.downloader.downloaditem.http.IHttpDownloadCredentials
 import ir.amirab.downloader.utils.await
 import okhttp3.*
+import okhttp3.HttpUrl.Companion.toHttpUrlOrNull
 import java.net.InetSocketAddress
 import java.net.Proxy
 import java.net.ProxySelector
@@ -51,6 +52,10 @@ class OkHttpHttpDownloaderClient(
                             ?.forEach { (k, v) ->
                                 header(k, v)
                             }
+                        // sites with hotlink protection refuse a file that doesn't name the page it came from
+                        if (downloadCredentials.headers?.keys?.none { it.equals("Referer", true) } != false) {
+                            refererFor(downloadCredentials)?.let { header("Referer", it) }
+                        }
                         defaultHeadersInLast().forEach { (k, v) ->
                             header(k, v)
                         }
@@ -71,6 +76,17 @@ class OkHttpHttpDownloaderClient(
                     }
                     .build()
             )
+    }
+
+    /** What a browser sends by default: the full page on the same site, only its origin elsewhere. */
+    private fun refererFor(credentials: IHttpBasedDownloadCredentials): String? {
+        val page = credentials.downloadPage?.toHttpUrlOrNull() ?: return null
+        val file = credentials.link.toHttpUrlOrNull() ?: return null
+        // never reveal a secure page to an insecure server
+        if (page.isHttps && !file.isHttps) return null
+        val sameOrigin = page.scheme == file.scheme && page.host == file.host && page.port == file.port
+        val visible = page.newBuilder().username("").password("").fragment(null)
+        return if (sameOrigin) visible.toString() else visible.encodedPath("/").query(null).toString()
     }
 
     private fun OkHttpClient.applyProxy(

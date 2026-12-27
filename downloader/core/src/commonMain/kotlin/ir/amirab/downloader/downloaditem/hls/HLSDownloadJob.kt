@@ -459,6 +459,7 @@ class HLSDownloadJob(
     }
 
     private val speedLimiter = SpeedLimiter()
+    private val keys = ConcurrentHashMap<String, ByteArray>()
 
     private val partDownloaderList = ConcurrentHashMap<Long, HLSPartDownloader>()
     private val listenerJobs: MutableMap<Long, Job> = ConcurrentHashMap<Long, Job>()
@@ -472,7 +473,8 @@ class HLSDownloadJob(
         synchronized(partDownloaderList) {
             return partDownloaderList.getOrPut(part.getID()) {
                 HLSPartDownloader(
-                    baseURL = downloadItem.link,
+                    item = downloadItem,
+                    keys = keys,
                     part = part,
                     getDestWriter = {
                         destination.getWriterFor(part)
@@ -526,14 +528,7 @@ class HLSDownloadJob(
     fun updateParts(
         playlist: MediaPlaylist
     ) {
-        val newParts = playlist.mediaSegments()
-            .mapIndexed { index, segment ->
-                MediaSegment(
-                    segmentIndex = playlist.mediaSequence() + index,
-                    link = segment.uri(),
-                    duration = segment.duration()
-                )
-            }
+        val newParts = playlist.toDownloadSegments()
         val currentParts = parts
         downloadItem.duration = newParts.sumOf { it.duration }
         if (currentParts.isEmpty()) {

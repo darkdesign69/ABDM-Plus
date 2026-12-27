@@ -12,6 +12,9 @@ data class MediaSegment(
     var duration: Double,
     override var isCompleted: Boolean = false,
     var length: Long? = null,
+    /** AES-128 key address and IV (hex) from EXT-X-KEY, null for clear segments. */
+    val keyLink: String? = null,
+    val iv: String? = null,
     @Transient
     override var current: Long = 0,
 ) : DownloadPart {

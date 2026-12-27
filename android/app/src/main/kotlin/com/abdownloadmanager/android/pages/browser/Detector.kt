@@ -54,32 +54,48 @@ class Detector(private val scope: CoroutineScope) {
     }
 
     /** [result] is the JSON array returned by [PAGE_SCAN_SCRIPT]. */
-    fun onPageScan(tabId: ABDMBrowserTabId, result: String?, page: String?, userAgent: String) {
+    fun onPageScan(
+        tabId: ABDMBrowserTabId,
+        result: String?,
+        page: String?,
+        userAgent: String,
+        frameOrigin: String? = null,
+    ) {
         val items = runCatching { Json.parseToJsonElement(result.orEmpty()).jsonArray }
             .getOrNull() ?: return
+        // a frame only tells us its origin, which is also what browsers send cross-site
+        val referer = frameOrigin?.let { "${it.trimEnd('/')}/" } ?: page
         val headers = buildMap {
             put("User-Agent", userAgent)
-            if (page != null && LinkSniffer.isHttp(page)) put("Referer", page)
+            if (referer != null && LinkSniffer.isHttp(referer)) put("Referer", referer)
         }
         for (item in items) {
             val url = item.jsonObject["u"]?.jsonPrimitive?.content ?: continue
             val source = item.jsonObject["k"]?.jsonPrimitive?.content
-            val kind = LinkSniffer.classifyByUrl(url) ?: when (source) {
+            // "s": the body was a playlist, whatever the address looks like
+            val kind = if (source == "s") MediaKind.STREAM else LinkSniffer.classifyByUrl(url) ?: when (source) {
                 "v" -> MediaKind.VIDEO
                 "a" -> MediaKind.AUDIO
                 "d" -> MediaKind.OTHER
                 else -> null
             }
             if (kind == null || !LinkSniffer.isOfferable(url)) continue
-            add(tabId, DetectedLink(url, kind, headers, page))
+            val origin = frameOrigin?.takeIf { LinkSniffer.isHttp(it) && !url.startsWith("$it/") }
+            add(tabId, DetectedLink(url, kind, if (origin != null) headers + ("Origin" to origin) else headers, page))
         }
     }
 
     private fun add(tabId: ABDMBrowserTabId, link: DetectedLink) {
         _links.update { all ->
             val current = all[tabId].orEmpty()
-            if (current.size >= MAX_LINKS_PER_PAGE || current.any { it.url == link.url }) all
-            else all + (tabId to current + link)
+            val old = current.find { it.url == link.url }
+            when {
+                // the address looked like something else first, but the body says stream
+                old != null && link.kind == MediaKind.STREAM && old.kind != MediaKind.STREAM ->
+                    all + (tabId to current - old + old.copy(kind = MediaKind.STREAM))
+                old != null || current.size >= MAX_LINKS_PER_PAGE -> all
+                else -> all + (tabId to current + link)
+            }
         }
     }
 

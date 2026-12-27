@@ -100,6 +100,11 @@ class WebViewRegistry(
             webView.settings.builtInZoomControls = false
             webView.settings.setSupportMultipleWindows(true)
             webView.settings.mixedContentMode = WebSettings.MIXED_CONTENT_COMPATIBILITY_MODE
+            PageHook.install(webView) { items, origin ->
+                browserComponent.detector.onPageScan(
+                    tab.tabId, items, webView.url, webView.settings.userAgentString, origin,
+                )
+            }
             webView.isLongClickable = true
             webView.setOnLongClickListener {
                 val hit = webView.hitTestResult
