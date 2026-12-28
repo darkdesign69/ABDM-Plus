@@ -1,5 +1,7 @@
 package com.abdownloadmanager.android.util
 
+import java.io.File
+import android.media.MediaScannerConnection
 import android.content.BroadcastReceiver
 import android.content.Context
 import android.content.Intent
@@ -158,6 +160,10 @@ class ABDMAppManager(
                     type = NotificationType.Error,
                 )
             }
+        }
+        if (it is DownloadManagerEvents.OnJobStarted || it is DownloadManagerEvents.OnJobCompleted) {
+            val path = File(it.downloadItem.folder, it.downloadItem.name).absolutePath
+            MediaScannerConnection.scanFile(context, arrayOf(path), null, null)
         }
         if (it is DownloadManagerEvents.OnJobCompleted) {
             sendNotification(

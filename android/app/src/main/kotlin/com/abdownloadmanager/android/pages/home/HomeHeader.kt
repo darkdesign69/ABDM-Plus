@@ -1,5 +1,10 @@
 package com.abdownloadmanager.android.pages.home
 
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.foundation.relocation.bringIntoViewRequester
+import androidx.compose.foundation.relocation.BringIntoViewRequester
+import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.ui.draw.clip
 import androidx.compose.foundation.background
@@ -75,11 +80,17 @@ fun HomeHeader(
     }
 }
 
+@OptIn(ExperimentalFoundationApi::class)
 @Composable
 private fun TabLabel(text: String, selected: Boolean, onClick: () -> Unit) {
+    val requester = remember { BringIntoViewRequester() }
+    LaunchedEffect(selected) {
+        if (selected) requester.bringIntoView()
+    }
     Text(
         text,
         modifier = Modifier
+            .bringIntoViewRequester(requester)
             .clip(CircleShape)
             .background(if (selected) myColors.primary else myColors.background)
             .clickable(onClick = onClick)

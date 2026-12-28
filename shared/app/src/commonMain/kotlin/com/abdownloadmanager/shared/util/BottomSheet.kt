@@ -1,5 +1,7 @@
 package com.abdownloadmanager.shared.util
 
+import androidx.compose.foundation.layout.statusBarsPadding
+import androidx.compose.foundation.layout.imePadding
 import androidx.compose.animation.*
 import androidx.compose.animation.core.updateTransition
 import androidx.compose.foundation.background
@@ -141,7 +143,9 @@ private fun CustomSheet(
     }
     val responsiveSize = rememberResponsiveWidth()
     Box(
-        modifier.fillMaxSize(),
+        modifier
+            .fillMaxSize()
+            .then(if (center) Modifier.statusBarsPadding().imePadding() else Modifier),
     ) {
         transition.AnimatedVisibility(
             visible = { it },

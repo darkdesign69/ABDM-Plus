@@ -1,5 +1,7 @@
 package com.abdownloadmanager.android.pages.home
 
+import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.foundation.gestures.detectHorizontalDragGestures
 import androidx.compose.ui.window.Dialog
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.draw.clip
@@ -214,7 +216,29 @@ fun HomePage(component: HomeComponent) {
             },
         ) { params ->
             contentPaddingValues = params.paddingValues
-            Box {
+            Box(
+                Modifier
+                    .fillMaxSize()
+                    .pointerInput(Unit) {
+                        var dragged = 0f
+                        detectHorizontalDragGestures(
+                            onDragStart = { dragged = 0f },
+                            onDragEnd = {
+                                val step = when {
+                                    dragged < -64.dp.toPx() -> 1
+                                    dragged > 64.dp.toPx() -> -1
+                                    else -> 0
+                                }
+                                HomeTab.entries.getOrNull(tab.ordinal + step)
+                                    ?.takeIf { it != tab }
+                                    ?.let {
+                                        component.clearSelection()
+                                        tab = it
+                                    }
+                            },
+                        ) { _, amount -> dragged += amount }
+                    }
+            ) {
                 Column(
                     Modifier
                         .fillMaxSize()
