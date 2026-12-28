@@ -1,6 +1,7 @@
 package com.abdownloadmanager.android.pages.add.single
 
 
+import androidx.compose.foundation.border
 import java.util.Locale
 import java.io.File
 import androidx.compose.runtime.remember
@@ -150,9 +151,11 @@ fun ResponsiveDialogScope.AddSingleDownloadPage(
                         modifier = Modifier
                     )
                     // always shown: the tag tells an old install apart from a page that wasn't captured
-                    Space()
-                    Text("Download/Referer page link (v8)")
-                    Text(credentials.downloadPage?.takeIf { it.isNotBlank() } ?: "not captured", maxLines = 2)
+                    credentials.downloadPage?.takeIf { it.isNotBlank() }?.let {
+                        Space()
+                        Text("Download/Referer page link")
+                        Text(it, maxLines = 2)
+                    }
                     AnimatedVisibility(true) {
                         Column {
                             Space()
@@ -259,9 +262,16 @@ fun ResponsiveDialogScope.AddSingleDownloadPage(
                 Space()
                 Row(
                     verticalAlignment = Alignment.CenterVertically,
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .border(1.dp, myColors.onBackground / 10, RoundedCornerShape(50))
+                        .padding(horizontal = 12.dp, vertical = 4.dp),
                 ) {
-                    RenderFileTypeAndSize(component)
-                    RenderResumeSupport(component, Modifier.weight(1f))
+                    Box(Modifier.weight(1f), contentAlignment = Alignment.CenterStart) {
+                        RenderFileTypeAndSize(component)
+                    }
+                    PillDivider()
+                    RenderResumeSupport(component, Modifier.width(40.dp))
                     ConfigActionsButtons(component)
                 }
                 Space()
@@ -280,6 +290,17 @@ fun ResponsiveDialogScope.AddSingleDownloadPage(
         }
     }
 
+}
+
+@Composable
+private fun PillDivider() {
+    Box(
+        Modifier
+            .padding(horizontal = 6.dp)
+            .width(1.dp)
+            .height(24.dp)
+            .background(myColors.onBackground / 10)
+    )
 }
 
 @Composable
@@ -313,6 +334,7 @@ private fun ShowSolutionsOnDuplicateDownload(
     ResponsiveDialog(
         onDismiss = state::hide,
         state = state,
+        center = true,
     ) {
         SheetUI(
             header = {
@@ -434,14 +456,9 @@ fun RenderResumeSupport(
     Row(
         verticalAlignment = Alignment.CenterVertically,
         modifier = modifier
-            .height(16.dp)
-            .padding(horizontal = 8.dp)
+            .height(16.dp),
+        horizontalArrangement = Arrangement.Center,
     ) {
-        val lineModifier = Modifier
-            .weight(1f)
-            .height(1.dp)
-            .background(myColors.onBackground / 10)
-        Box(lineModifier)
         val canAddToDownloads by component.canAddToDownloads.collectAsState()
         AnimatedVisibility(
             visible = canAddToDownloads && fileInfo != null,
@@ -469,7 +486,6 @@ fun RenderResumeSupport(
                 }
             }
         }
-        Box(lineModifier)
 
 
     }
@@ -480,13 +496,14 @@ fun ConfigActionsButtons(component: AndroidAddSingleDownloadComponent) {
     val responseResult by component.checkResponseResult.collectAsState()
     val downloadErrorReason by component.lastError.collectAsState()
     val responseInfo = responseResult?.getOrNull()
-    Row {
-        IconActionButton(MyIcons.refresh, Res.string.refresh.asStringSource()) {
+    Row(verticalAlignment = Alignment.CenterVertically) {
+        PillDivider()
+        TransparentIconActionButton(MyIcons.refresh, Res.string.refresh.asStringSource()) {
             component.refresh()
         }
-        Spacer(Modifier.width(6.dp))
+        PillDivider()
         val showMoreInputs by component.showMoreInputs.collectAsState()
-        IconActionButton(
+        TransparentIconActionButton(
             if (showMoreInputs) {
                 MyIcons.up
             } else {
@@ -496,8 +513,8 @@ fun ConfigActionsButtons(component: AndroidAddSingleDownloadComponent) {
         ) {
             component.setShowMoreInputs(!showMoreInputs)
         }
-        Spacer(Modifier.width(6.dp))
-        IconActionButton(
+        PillDivider()
+        TransparentIconActionButton(
             MyIcons.settings,
             Res.string.settings.asStringSource(),
             indicateActive = component.showMoreSettings,
@@ -505,8 +522,8 @@ fun ConfigActionsButtons(component: AndroidAddSingleDownloadComponent) {
         ) {
             component.showMoreSettings = true
         }
-        Spacer(Modifier.width(6.dp))
         downloadErrorReason?.let { downloadErrorReason ->
+            PillDivider()
             DownloadErrorInfoButton(
                 onClick = component::openDownloadErrorDialog,
                 responseInfo = responseInfo,

@@ -97,8 +97,8 @@ fun DownloadList(
                         fileIconProvider = fileIconProvider,
                         // each download is its own card
                         modifier = Modifier
-                            .padding(horizontal = 12.dp, vertical = 5.dp)
-                            .clip(RoundedCornerShape(16.dp))
+                            .padding(horizontal = 8.dp, vertical = 0.5.dp)
+                            .clip(RoundedCornerShape(6.dp))
                             .background(myColors.surface),
                     )
                 }

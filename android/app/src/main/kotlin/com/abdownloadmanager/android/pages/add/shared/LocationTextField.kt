@@ -66,14 +66,16 @@ fun LocationTextField(
             myStringResource(Res.string.location),
             modifier = Modifier.fillMaxWidth(),
             errorText = errorText,
+            start = {
+                MyTextFieldIcon(
+                    icon = MyIcons.folder,
+                    contentDescription = myStringResource(Res.string.download_location),
+                ) {
+                    downloadLauncherFolderPickerLauncher.launch()
+                }
+            },
             end = {
                 Row {
-                    MyTextFieldIcon(
-                        icon = MyIcons.folder,
-                        contentDescription = myStringResource(Res.string.download_location),
-                    ) {
-                        downloadLauncherFolderPickerLauncher.launch()
-                    }
                     MyTextFieldIcon(
                         icon = MyIcons.down,
                         contentDescription = myStringResource(Res.string.download_location),

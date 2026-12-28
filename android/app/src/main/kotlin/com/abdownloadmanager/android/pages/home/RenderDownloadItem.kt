@@ -88,7 +88,7 @@ fun RenderDownloadItem(
                     .semantics {
                         checked?.let { selected = it }
                     }
-                    .padding(16.dp)
+                    .padding(horizontal = 12.dp, vertical = 8.dp)
             ) {
                 Row(
                     verticalAlignment = Alignment.CenterVertically,
@@ -115,7 +115,7 @@ fun RenderDownloadItem(
                         Text(
                             downloadItem.name,
                         )
-                        Spacer(Modifier.height(8.dp))
+                        Spacer(Modifier.height(4.dp))
                         Row(
                             verticalAlignment = Alignment.CenterVertically
                         ) {
@@ -145,7 +145,7 @@ fun RenderDownloadItem(
                     Spacer(Modifier.height(6.dp))
                     RenderParts(downloadItem.parts, Modifier.height(4.dp))
                 }
-                Spacer(Modifier.height(8.dp))
+                Spacer(Modifier.height(4.dp))
                 RenderSubTexts(downloadItem, errorReason)
             }
         }

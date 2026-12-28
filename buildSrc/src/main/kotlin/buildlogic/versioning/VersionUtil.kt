@@ -26,7 +26,7 @@ fun Project.getAppName(): String {
 }
 
 fun Project.getPrettifiedAppName(): String {
-    return "Orbit Downloader"
+    return "Flash DM"
 }
 
 fun Project.getAppDataDirName(): String {
