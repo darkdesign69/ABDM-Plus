@@ -198,6 +198,7 @@ class ABDMWebViewClient(
     override fun onPageFinished(view: WebView, url: String?) {
         super.onPageFinished(view, url)
         view.scanForFiles(tabId, detector)
+        requestInterceptor.onPageLoaded(url)
     }
 
     override fun shouldInterceptRequest(view: WebView?, request: WebResourceRequest?): WebResourceResponse? {

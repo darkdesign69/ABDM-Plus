@@ -31,6 +31,13 @@ class DownloadInterceptor(
 ) : RequestInterceptor {
     private val requests = mutableMapOf<String, ABDMWebRequest>()
 
+    /** Last page that finished loading in any tab: the backup when a download tab has none. */
+    private var lastPage: String? = null
+
+    fun onPageLoaded(url: String?) {
+        if (url != null && LinkSniffer.isHttp(url)) lastPage = url
+    }
+
     fun onDownloadStart(
         url: String?,
         userAgent: String?,
@@ -120,7 +127,7 @@ class DownloadInterceptor(
         val cached = requests[url]
         // the request seen by the browser may name the file itself as its page (a tab opened
         // just for the download), so the page from the download listener comes first
-        val source = listOfNotNull(page, cached?.page, getPageUrl(webViewState))
+        val source = listOfNotNull(page, cached?.page, getPageUrl(webViewState), lastPage)
             .firstOrNull { it != url && LinkSniffer.isHttp(it) }
         val request = cached?.copy(page = source)
             ?: ABDMWebRequest(url = url, headers = emptyMap(), page = source)
