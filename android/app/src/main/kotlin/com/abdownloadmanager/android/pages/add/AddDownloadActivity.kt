@@ -1,6 +1,7 @@
 package com.abdownloadmanager.android.pages.add
 
 import android.content.Intent
+import android.widget.Toast
 import com.abdownloadmanager.android.pages.add.multiple.AddMultiDownloadActivity
 import com.abdownloadmanager.android.pages.add.single.AddSingleDownloadActivity
 import com.abdownloadmanager.android.pages.onboarding.permissions.PermissionManager
@@ -34,7 +35,17 @@ class AddDownloadActivity : ABDMActivity() {
             getDownloadCredentialsFromDeeplink(intent)
             // default
                 ?: getDownloadCredentialsFromIntent(intent)
-        val intent = createIntentForAddDownloads(addDownloadRequest)
+        val browser = BrowserExtras.from(intent)
+        if (browser.referer == null) {
+            // names only, never values: shows what the sending app actually passed
+            val names = intent.extras?.keySet()?.joinToString().orEmpty().ifEmpty { "nothing" }
+            Toast.makeText(this, "No page address received. Browser sent: $names", Toast.LENGTH_LONG).show()
+        }
+        val intent = createIntentForAddDownloads(
+            addDownloadRequest.copy(
+                addDownloadCredentials = addDownloadRequest.addDownloadCredentials.map(browser::applyTo)
+            )
+        )
         intent?.let {
             startActivity(it)
         }

@@ -151,7 +151,7 @@ fun ResponsiveDialogScope.AddSingleDownloadPage(
                     )
                     // always shown: the tag tells an old install apart from a page that wasn't captured
                     Space()
-                    Text("Download/Referer page link (v5)")
+                    Text("Download/Referer page link (v6)")
                     Text(credentials.downloadPage?.takeIf { it.isNotBlank() } ?: "not captured", maxLines = 2)
                     AnimatedVisibility(true) {
                         Column {
