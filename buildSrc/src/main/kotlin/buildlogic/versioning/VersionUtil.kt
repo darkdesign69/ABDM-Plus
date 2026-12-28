@@ -34,7 +34,8 @@ fun Project.getAppDataDirName(): String {
 }
 
 fun Project.getApplicationPackageName(): String {
-    return "com.orbit.downloader"
+    // Soul Browser sends the page address and cookies only to package names starting with "idm"
+    return "idm.orbit.downloader"
 }
 
 fun Project.getAppDeeplinkSchema(): String {
