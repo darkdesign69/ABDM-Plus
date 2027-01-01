@@ -66,6 +66,6 @@ jobs:
 
       - uses: actions/upload-artifact@v4
         with:
-          name: orbit-downloader-apk
+          name: flash-dm-apk
           path: android/app/build/outputs/apk/debug/*.apk
           if-no-files-found: error
