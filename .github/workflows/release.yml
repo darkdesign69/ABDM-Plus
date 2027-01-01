@@ -49,16 +49,16 @@ jobs:
           TAG: ${{ inputs.tag }}
         run: |
           mkdir -p out
-          cp android/app/build/outputs/apk/debug/*.apk "out/OrbitDownloader-${TAG}.apk"
+          cp android/app/build/outputs/apk/debug/*.apk "out/FlashDM-${TAG}.apk"
           ls -lh out
 
       - name: Create GitHub Release
         uses: softprops/action-gh-release@v2
         with:
           tag_name: ${{ inputs.tag }}
-          name: Orbit Downloader ${{ inputs.tag }}
+          name: Flash DM ${{ inputs.tag }}
           body: |
-            Orbit Downloader ${{ inputs.tag }}
+            Flash DM ${{ inputs.tag }}
           files: |
             out/*.apk
             LICENSE
