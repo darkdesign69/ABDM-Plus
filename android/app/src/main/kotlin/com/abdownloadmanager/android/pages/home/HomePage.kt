@@ -117,6 +117,10 @@ fun HomePage(component: HomeComponent) {
         }
     }
     val shownList = downloadList.filter(tab::accepts)
+    // a keyed LazyColumn stays on the old top row, which hides a newly added one above it
+    LaunchedEffect(shownList.firstOrNull()?.id) {
+        if (lazyListState.firstVisibleItemIndex <= 1) lazyListState.scrollToItem(0)
+    }
     val coroutineScope = rememberCoroutineScope()
     val context = LocalContext.current
     val direction = LocalLayoutDirection.current

@@ -208,6 +208,6 @@ private fun MyColors.toThemeInfo(): ThemeInfo {
     return ThemeInfo(
         id = id,
         name = name.asStringSource(),
-        color = surface,
+        color = primary,
     )
 }

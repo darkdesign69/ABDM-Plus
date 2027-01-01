@@ -39,7 +39,7 @@ fun Project.getApplicationPackageName(): String {
 }
 
 fun Project.getAppDeeplinkSchema(): String {
-    return "orbitdl"
+    return "flashdm"
 }
 
 fun Project.getAppVersionStringForPackaging(targetFormat: TargetFormat? = null): String {

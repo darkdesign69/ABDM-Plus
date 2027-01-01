@@ -167,13 +167,16 @@ class DownloadMonitor(
     private fun startUpdateCompletedList() {
         completedDownloadListUpdaterJob?.cancel()
         completedDownloadListUpdaterJob = scope.launch {
-            val initialData = downloadManager.getDownloadList().filter {
-                it.status == DownloadStatus.Completed
-            }.map {
-                downloadItemStateFactory.createCompletedDownloadItemState(it)
-            }
-            completedDownloadListFlow.update { initialData }
             downloadManager.listOfJobsEvents
+                // events sent while the list is loading are buffered and applied after it
+                .onSubscription {
+                    val saved = downloadManager.getDownloadList().filter {
+                        it.status == DownloadStatus.Completed
+                    }.map {
+                        downloadItemStateFactory.createCompletedDownloadItemState(it)
+                    }
+                    completedDownloadListFlow.value = saved
+                }
                 .onEach { event ->
 
                     when (event) {

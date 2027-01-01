@@ -23,6 +23,7 @@ import com.abdownloadmanager.shared.ui.widget.MessageDialogType
 import com.abdownloadmanager.shared.ui.widget.NotificationManager
 import com.abdownloadmanager.shared.ui.widget.NotificationType
 import com.abdownloadmanager.shared.util.DownloadSystem
+import com.abdownloadmanager.shared.util.category.CategoryManager
 import com.abdownloadmanager.shared.util.category.CategorySelectionMode
 import com.abdownloadmanager.shared.util.keepawake.KeepAwakeManager
 import com.abdownloadmanager.shared.util.notification.platformNotificationSound
@@ -41,6 +42,7 @@ import ir.amirab.util.suspendGuardedEntry
 import kotlinx.coroutines.*
 import kotlinx.coroutines.flow.*
 import org.koin.core.component.KoinComponent
+import org.koin.core.component.get
 import java.util.*
 import kotlin.system.exitProcess
 import kotlin.time.Duration.Companion.seconds
@@ -82,10 +84,20 @@ class ABDMAppManager(
     suspend fun startDownloadSystem() {
         downloadSystemBooted.action {
             downloadSystem.boot()
+            moveOldDownloadFolder()
             keepAwakeManager.boot()
             registerReceivers()
             registerDownloadEventNotifications()
         }
+    }
+
+    // the saved setting and categories still point at the folder named after the old app name
+    private fun moveOldDownloadFolder() {
+        val old = File(appSettingsStorage.defaultDownloadFolder.value)
+        if (old.name != "Orbit Downloader") return
+        val new = old.resolveSibling("Flash DM").path
+        get<CategoryManager>().updateCategoryFoldersBasedOnDefaultDownloadFolder(old.path, new)
+        appSettingsStorage.defaultDownloadFolder.value = new
     }
 
     private var shouldShowToastsNotifications = MutableStateFlow(true)

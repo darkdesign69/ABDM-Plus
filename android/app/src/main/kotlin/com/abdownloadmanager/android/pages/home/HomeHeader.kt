@@ -16,6 +16,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.abdownloadmanager.resources.Res
@@ -93,7 +94,11 @@ private fun TabLabel(text: String, selected: Boolean, onClick: () -> Unit) {
             .background(if (selected) myColors.primary else myColors.background)
             .clickable(onClick = onClick)
             .padding(horizontal = 18.dp, vertical = 10.dp),
-        color = if (selected) Color.Black else myColors.onSurface,
+        color = when {
+            !selected -> myColors.onSurface
+            myColors.primary.luminance() > 0.35f -> Color.Black
+            else -> Color.White
+        },
         fontWeight = FontWeight.Medium,
         maxLines = 1,
     )

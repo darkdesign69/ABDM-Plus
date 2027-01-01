@@ -13,7 +13,7 @@ dependencyResolutionManagement {
     }
 }
 
-rootProject.name = "OrbitDownloader"
+rootProject.name = "FlashDM"
 
 include("android:app")
 include("downloader:core")
