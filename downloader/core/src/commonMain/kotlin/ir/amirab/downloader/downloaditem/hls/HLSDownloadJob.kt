@@ -361,7 +361,8 @@ class HLSDownloadJob(
         //moving to the main scope and request to cancel activeDownload scope!
         scope.launch {
             if (isInFirstResume && failedDownloadTries == 0 && shouldRetryIfInitialFailed()) {
-                if (ExceptionUtils.isNetworkError(e) || ExceptionUtils.isResponseError(e)) {
+                // network errors (timeouts) fall through and are retried; a server refusal is not
+                if (ExceptionUtils.isResponseError(e)) {
                     pause(e)
                     return@launch
                 }

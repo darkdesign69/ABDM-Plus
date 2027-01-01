@@ -1,5 +1,6 @@
 package com.abdownloadmanager.android.di
 
+import java.util.concurrent.TimeUnit
 import AndroidDirectLinkUpdateApplier
 import android.app.Application
 import android.content.Context
@@ -603,6 +604,9 @@ fun getAppModule(context: ABDMApp) = module {
         val appDns: AppDns = get()
         baseClient.newBuilder()
             .protocols(listOf(Protocol.HTTP_1_1))
+            // slow file hosts take longer than OkHttp's 10 s defaults to answer
+            .connectTimeout(30, TimeUnit.SECONDS)
+            .readTimeout(60, TimeUnit.SECONDS)
             .dns(appDns)
             .build()
     }

@@ -74,8 +74,6 @@ fun HomeHeader(
                 TabLabel("${tab.label} (${items.count(tab::accepts)})", tab == selected) { onSelect(tab) }
             }
             TabLabel("Scheduler", false) { component.openSchedulerPage() }
-            TabLabel("Categories", false) { component.setIsCategoryFilterShowing(true) }
-            TabLabel("Sort", false) { component.setIsSortMenuShowing(true) }
         }
     }
 }

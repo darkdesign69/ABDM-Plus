@@ -115,16 +115,16 @@ fun RenderDownloadItem(
                         Text(
                             downloadItem.name,
                         )
-                        Spacer(Modifier.height(4.dp))
-                        Row(
-                            verticalAlignment = Alignment.CenterVertically
-                        ) {
-                            RenderProgressBar(
-                                downloadItem, Modifier
-                                    .weight(1f)
-                                    .height(PROGRESS_HEIGHT.dp)
-                            )
-                            if (downloadItem is ProcessingDownloadItemState) {
+                        if (downloadItem is ProcessingDownloadItemState) {
+                            Spacer(Modifier.height(4.dp))
+                            Row(
+                                verticalAlignment = Alignment.CenterVertically
+                            ) {
+                                RenderProgressBar(
+                                    downloadItem, Modifier
+                                        .weight(1f)
+                                        .height(PROGRESS_HEIGHT.dp)
+                                )
                                 Spacer(Modifier.width(2.dp))
                                 RenderProgressLight(downloadItem)
                             }
